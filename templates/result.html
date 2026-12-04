@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Examination Result</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f9;
+            margin: 0;
+            padding: 25px 15px;
+            color: #1f2937;
+        }
+
+        .result-card {
+            background: white;
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #172554;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 45px;
+            font-weight: bold;
+            color: #16a34a;
+            margin: 20px 0;
+        }
+
+        .details {
+            text-align: center;
+            line-height: 2;
+            color: #475569;
+        }
+
+        .review-heading {
+            margin-top: 40px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 12px;
+        }
+
+        .review-card {
+            background: #fff7f7;
+            border: 1px solid #fecaca;
+            border-left: 5px solid #dc2626;
+            padding: 18px;
+            margin: 18px 0;
+            border-radius: 8px;
+        }
+
+        .review-card h3 {
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .wrong-answer {
+            color: #dc2626;
+            margin: 10px 0;
+        }
+
+        .correct-answer {
+            color: #15803d;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .unanswered {
+            color: #d97706;
+            margin: 10px 0;
+        }
+
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .no-errors {
+            text-align: center;
+            background: #f0fdf4;
+            color: #15803d;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="result-card">
+
+        <h1>Examination Completed!</h1>
+
+        <h2>{{ attempt["subject"] }}</h2>
+
+        <div class="score">
+            {{ attempt["score"] }} / 20
+        </div>
+
+        <div class="details">
+
+            <p>
+                Correct Answers:
+                <strong>{{ attempt["score"] }}</strong>
+            </p>
+
+            <p>
+                Incorrect or Unanswered:
+                <strong>{{ 20 - attempt["score"] }}</strong>
+            </p>
+
+            <p>
+                Percentage:
+                <strong>
+                    {{ "%.2f"|format(attempt["percentage"]) }}%
+                </strong>
+            </p>
+
+        </div>
+
+        <h2 class="review-heading">
+            Answer Review
+        </h2>
+
+        {% if review_answers %}
+
+            {% for item in review_answers %}
+
+                <div class="review-card">
+
+                    <h3>
+                        Question {{ loop.index }}:
+                        {{ item["question"] }}
+                    </h3>
+
+                    {% if item["selected_answer"] is none %}
+
+                        <p class="unanswered">
+                            Your Answer: Not answered
+                        </p>
+
+                    {% else %}
+
+                        <p class="wrong-answer">
+                            Your Answer:
+                            {{ item["selected_answer"] }}
+                        </p>
+
+                    {% endif %}
+
+                    <p class="correct-answer">
+                        Correct Answer:
+                        {{ item["correct_answer"] }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-errors">
+                <h3>Excellent! All answers are correct!</h3>
+                <p>You answered all 20 questions correctly.</p>
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

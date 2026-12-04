@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }} Examination</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4f9;
+            color: #1f2937;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .timer {
+            background: #fff;
+            color: #dc2626;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+            display: grid;
+            grid-template-columns: 1fr 260px;
+            gap: 22px;
+        }
+
+        .question-card,
+        .navigation-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .question-info {
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            display: block;
+            padding: 14px;
+            margin: 12px 0;
+            border: 1px solid #dbe1ea;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #eff6ff;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 18px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .previous {
+            background: #64748b;
+            color: white;
+        }
+
+        .next {
+            background: #2563eb;
+            color: white;
+        }
+
+        .submit {
+            background: #16a34a;
+            color: white;
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .question-numbers {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .question-number {
+            background: #e5e7eb;
+            color: #111827;
+            padding: 11px 5px;
+        }
+
+        .question-number.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .question-number.answered {
+            background: #16a34a;
+            color: white;
+        }
+
+        .question-number.active.answered {
+            background: #1d4ed8;
+        }
+
+        .legend {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 2;
+        }
+
+        .question-panel {
+            display: none;
+        }
+
+        .question-panel.active {
+            display: block;
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>{{ subject }} Examination</h2>
+    <div class="timer">
+        Time Left: <span id="timer">20:00</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <main class="question-card">
+
+        <form id="examForm"
+              method="POST"
+              action="{{ url_for('submit_exam') }}">
+
+            {% for question in questions %}
+
+            <section class="question-panel"
+                     data-index="{{ loop.index0 }}">
+
+                <div class="question-info">
+                    Question {{ loop.index }} of {{ questions|length }}
+                </div>
+
+                <h3 class="question-text">
+                    {{ question.question }}
+                </h3>
+
+                {% for option in question.options %}
+
+                <label class="option">
+                    <input
+                        type="radio"
+                        name="answer_{{ question.id }}"
+                        value="{{ option }}"
+                    >
+                    {{ option }}
+                </label>
+
+                {% endfor %}
+
+            </section>
+
+            {% endfor %}
+
+            <div class="controls">
+                <button type="button" class="previous"
+                        id="previousBtn">
+                    Previous
+                </button>
+
+                <button type="button" class="next"
+                        id="nextBtn">
+                    Next
+                </button>
+            </div>
+
+            <button type="submit" class="submit">
+                Submit Examination
+            </button>
+
+        </form>
+
+    </main>
+
+    <aside class="navigation-card">
+
+        <h3>Question Navigation</h3>
+
+        <p>Choose a question number.</p>
+
+        <div class="question-numbers">
+
+            {% for question in questions %}
+
+            <button
+                type="button"
+                class="question-number"
+                data-question="{{ loop.index0 }}">
+                {{ loop.index }}
+            </button>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="legend">
+            <p>🟦 Current question</p>
+            <p>🟩 Answered question</p>
+            <p>⬜ Unanswered question</p>
+        </div>
+
+        <p>
+            Total Questions:
+            <strong>{{ questions|length }}</strong>
+        </p>
+
+        <p>
+            Duration:
+            <strong>20 Minutes</strong>
+        </p>
+
+    </aside>
+
+</div>
+
+<script>
+    window.EXAM_REMAINING_SECONDS = {{ remaining_seconds|int }};
+</script>
+
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+
+</body>
+</html>

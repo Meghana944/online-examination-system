@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        .logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666;
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            transition: 0.2s;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .subject-card h3 {
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        .subject-card p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .start-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .start-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .disabled-btn {
+            display: inline-block;
+            background: #9ca3af;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            header h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    
+<header>
+    <h2>Online Examination System</h2>
+
+    <div style="display:flex; gap:12px; align-items:center;">
+
+        <a href="{{ url_for('history') }}"
+           style="color:white; text-decoration:none; font-weight:bold;">
+            Exam History
+        </a>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <button class="logout" type="submit">Logout</button>
+        </form>
+
+    </div>
+</header>
+
+
+    <div class="container">
+
+        <div class="welcome">
+            <h1>Welcome, {{ student_name }}!</h1>
+            <p>Select a subject below to start your examination.</p>
+        </div>
+
+        <div class="subject-grid">
+
+            {% for subject in subjects %}
+
+            <div class="subject-card">
+
+                <h3>{{ subject }}</h3>
+
+                <p>
+                    Available Questions:
+                    <strong>{{ subject_counts[subject] }}</strong>
+                </p>
+
+                <p>Questions per exam: 20</p>
+
+                {% if subject_counts[subject] >= 20 %}
+
+                    <a class="start-btn"
+                        href="{{ url_for('start_exam', subject=subject) }}">
+                        Start Exam
+                    </a>
+
+                {% else %}
+
+                    <span class="disabled-btn">
+                        Not enough questions
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Online Examination System | Student Portal</p>
+    </footer>
+
+</body>
+</html>
