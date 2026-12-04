@@ -44,10 +44,6 @@ The Online Examination System is a web-based application developed using Python 
 pip install -r requirements.txt
 python app.py
 ```
-## Project Links
-
-- GitHub Repository: https://github.com/Meghana944/online-examination-system
-- Live Demo: http://127.0.0.1:5000
 Open your browser and visit:
 
 `http://127.0.0.1:5000/`
